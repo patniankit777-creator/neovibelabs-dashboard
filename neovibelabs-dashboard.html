@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeoVibeLabs — Operations Dashboard</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --surface-0:#0f1117;--surface-1:#1a1c25;--surface-2:#22252f;--surface-3:#2c2f3a;
+    --border:#333848;--border-hover:#4a4f62;
+    --text-primary:#f0f0f5;--text-secondary:#a0a3b1;--text-muted:#6b6f80;
+    --accent:#4F46E5;--accent-light:#6366f1;--accent-glow:rgba(79,70,229,0.15);
+    --green:#10b981;--green-glow:rgba(16,185,129,0.12);
+    --orange:#f59e0b;--orange-glow:rgba(245,158,11,0.12);
+    --red:#ef4444;--red-glow:rgba(239,68,68,0.12);
+    --blue:#3b82f6;--blue-glow:rgba(59,130,246,0.12);
+    --purple:#8b5cf6;--purple-glow:rgba(139,92,246,0.12);
+    --cyan:#06b6d4;--cyan-glow:rgba(6,182,212,0.12);
+    --pink:#ec4899;--pink-glow:rgba(236,72,153,0.12);
+    --radius:12px;--radius-sm:8px;--radius-xs:6px;
+    --shadow:0 2px 8px rgba(0,0,0,0.3);--shadow-lg:0 8px 32px rgba(0,0,0,0.5);
+    --transition:0.2s ease;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--surface-0);color:var(--text-primary);line-height:1.5;min-height:100vh}
+  a{color:var(--accent-light);text-decoration:none}a:hover{text-decoration:underline}
+
+  /* Header */
+  .header{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 50%,#4338ca 100%);padding:40px 0 48px;position:relative;overflow:hidden}
+  .header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 20%,rgba(99,102,241,0.3),transparent 60%)}
+  .header-inner{max-width:1280px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+  .header-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.9);margin-bottom:16px;letter-spacing:0.5px}
+  .header-badge .dot{width:6px;height:6px;border-radius:50%;background:#10b981;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .header h1{font-size:36px;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px}
+  .header p{font-size:16px;color:rgba(255,255,255,0.7);max-width:640px}
+
+  /* Nav Tabs */
+  .nav-tabs{max-width:1280px;margin:-24px auto 0;padding:0 24px;position:relative;z-index:2;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .nav-tabs::-webkit-scrollbar{display:none}
+  .nav-tab{padding:10px 18px;border-radius:var(--radius-sm) var(--radius-sm) 0 0;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:var(--transition);background:var(--surface-2);color:var(--text-secondary);border:1px solid var(--border);border-bottom:none;user-select:none}
+  .nav-tab:hover{color:var(--text-primary);background:var(--surface-3)}
+  .nav-tab.active{background:var(--surface-1);color:var(--accent-light);border-color:var(--accent)}
+
+  /* Main */
+  .main{max-width:1280px;margin:0 auto;padding:0 24px 48px}
+  .section{display:none;animation:fadeIn 0.3s ease}
+  .section.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes countUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes barGrow{from{height:0}to{height:var(--bar-h)}}
+
+  /* Cards */
+  .card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:var(--transition)}
+  .card:hover{border-color:var(--border-hover);box-shadow:var(--shadow)}
+  .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+  .card-title{font-size:16px;font-weight:600}
+  .card-subtitle{font-size:13px;color:var(--text-secondary);line-height:1.5}
+  .card-clickable{cursor:pointer;position:relative}
+  .card-clickable::after{content:'';position:absolute;inset:0;border-radius:var(--radius);transition:var(--transition)}
+  .card-clickable:hover::after{box-shadow:0 0 0 2px var(--accent)}
+  .card-clickable:active{transform:scale(0.98)}
+
+  /* Grid */
+  .grid{display:grid;gap:16px}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+
+  /* Stat Tiles */
+  .stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:24px}
+  .stat{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;transition:var(--transition);cursor:pointer;user-select:none}
+  .stat:hover{border-color:var(--border-hover);transform:translateY(-2px);box-shadow:var(--shadow)}
+  .stat:active{transform:translateY(0)}
+  .stat-value{font-size:28px;font-weight:700;letter-spacing:-0.5px;animation:countUp 0.6s ease}
+  .stat-label{font-size:12px;color:var(--text-secondary);margin-top:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+  .stat-trend{font-size:11px;margin-top:4px;font-weight:600}
+
+  /* Pipeline */
+  .pipeline{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .pipeline-stages{display:flex;gap:2px;min-width:600px}
+  .pipeline-stage{flex:1;min-width:0}
+  .stage-header{padding:10px 12px;font-size:12px;font-weight:600;text-align:center;border-radius:var(--radius-xs) var(--radius-xs) 0 0;letter-spacing:0.3px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+  .stage-count{background:rgba(255,255,255,0.2);border-radius:10px;padding:1px 7px;font-size:10px}
+  .stage-body{background:var(--surface-2);padding:8px;min-height:100px;border-radius:0 0 var(--radius-xs) var(--radius-xs);display:flex;flex-direction:column;gap:6px}
+  .opp-card{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius-xs);padding:10px 12px;font-size:12px;transition:var(--transition);cursor:pointer;position:relative}
+  .opp-card:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);transform:translateY(-1px)}
+  .opp-card:active{transform:translateY(0)}
+  .opp-card .name{font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .opp-card .value{color:var(--green);font-weight:600;font-size:11px}
+  .opp-card .opp-meta{font-size:10px;color:var(--text-muted);margin-top:3px;display:none}
+  .opp-card.expanded .opp-meta{display:block}
+
+  /* Tags / Badges */
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:default}
+  .badge-green{background:var(--green-glow);color:var(--green);border:1px solid rgba(16,185,129,0.25)}
+  .badge-blue{background:var(--blue-glow);color:var(--blue);border:1px solid rgba(59,130,246,0.25)}
+  .badge-orange{background:var(--orange-glow);color:var(--orange);border:1px solid rgba(245,158,11,0.25)}
+  .badge-purple{background:var(--purple-glow);color:var(--purple);border:1px solid rgba(139,92,246,0.25)}
+  .badge-red{background:var(--red-glow);color:var(--red);border:1px solid rgba(239,68,68,0.25)}
+  .badge-cyan{background:var(--cyan-glow);color:var(--cyan);border:1px solid rgba(6,182,212,0.25)}
+  .badge-pink{background:var(--pink-glow);color:var(--pink);border:1px solid rgba(236,72,153,0.25)}
+  .badge-accent{background:var(--accent-glow);color:var(--accent-light);border:1px solid rgba(79,70,229,0.25)}
+  .badge-clickable{cursor:pointer;transition:var(--transition)}.badge-clickable:hover{filter:brightness(1.3)}
+
+  /* Table */
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:10px 12px;font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;transition:var(--transition)}
+  th:hover{color:var(--text-primary)}
+  th.sorted{color:var(--accent-light)}
+  td{padding:10px 12px;border-bottom:1px solid var(--border)}
+  tr:hover td{background:var(--surface-2)}
+  tr{cursor:pointer;transition:var(--transition)}
+  .search-bar{width:100%;padding:10px 14px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:13px;outline:none;transition:var(--transition);margin-bottom:12px}
+  .search-bar:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow)}
+  .search-bar::placeholder{color:var(--text-muted)}
+  .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .filter-btn{padding:5px 12px;border-radius:16px;font-size:11px;font-weight:600;border:1px solid var(--border);background:var(--surface-2);color:var(--text-secondary);cursor:pointer;transition:var(--transition);user-select:none}
+  .filter-btn:hover{border-color:var(--border-hover);color:var(--text-primary)}
+  .filter-btn.active{background:var(--accent-glow);color:var(--accent-light);border-color:var(--accent)}
+
+  /* Section Title */
+  .section-title{font-size:20px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  .section-title .icon{width:32px;height:32px;border-radius:var(--radius-xs);display:flex;align-items:center;justify-content:center;font-size:16px}
+  .section-desc{color:var(--text-secondary);font-size:14px;margin-bottom:24px;max-width:700px}
+
+  /* Workflow */
+  .flow-container{padding:24px;overflow-x:auto}
+  .flow-nodes{display:flex;align-items:center;gap:0;min-width:800px;flex-wrap:wrap;justify-content:center}
+  .flow-node{background:var(--surface-2);border:2px solid var(--border);border-radius:var(--radius);padding:14px 16px;min-width:140px;text-align:center;transition:var(--transition);cursor:pointer;position:relative}
+  .flow-node:hover{border-color:var(--accent);box-shadow:0 0 16px var(--accent-glow);transform:translateY(-2px)}
+  .flow-node:active{transform:translateY(0)}
+  .flow-node .node-icon{font-size:20px;margin-bottom:6px}
+  .flow-node .node-label{font-size:11px;font-weight:600;line-height:1.3}
+  .flow-node .node-type{font-size:10px;color:var(--text-muted);margin-top:2px}
+  .flow-node .node-detail{font-size:10px;color:var(--text-secondary);margin-top:6px;display:none;line-height:1.3;border-top:1px solid var(--border);padding-top:6px}
+  .flow-node.expanded .node-detail{display:block}
+  .flow-arrow{color:var(--text-muted);font-size:18px;padding:0 4px;flex-shrink:0}
+  .flow-branch-label{font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px}
+  .flow-branch-label.yes{background:var(--green-glow);color:var(--green)}
+  .flow-branch-label.no{background:var(--red-glow);color:var(--red)}
+
+  /* Lead Score Simulator */
+  .sim-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:16px}
+  .sim-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+  .sim-row:last-child{border-bottom:none}
+  .sim-label{font-size:13px;font-weight:500}
+  .sim-points{font-size:13px;font-weight:600;min-width:40px;text-align:right}
+  .toggle{width:44px;height:24px;border-radius:12px;background:var(--surface-3);border:1px solid var(--border);position:relative;cursor:pointer;transition:var(--transition);flex-shrink:0}
+  .toggle.on{background:var(--accent);border-color:var(--accent)}
+  .toggle::after{content:'';width:18px;height:18px;border-radius:50%;background:white;position:absolute;top:2px;left:2px;transition:var(--transition)}
+  .toggle.on::after{left:22px}
+  .sim-result{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:16px;border-radius:var(--radius-sm);font-weight:700;font-size:18px}
+  .sim-result.qualified{background:var(--green-glow);border:1px solid rgba(16,185,129,0.3);color:var(--green)}
+  .sim-result.nurture{background:var(--orange-glow);border:1px solid rgba(245,158,11,0.3);color:var(--orange)}
+
+  /* Chat Preview */
+  .chat-preview{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-width:360px}
+  .chat-header-bar{background:var(--accent);padding:16px;color:white}
+  .chat-header-bar h4{font-size:14px;font-weight:600}
+  .chat-header-bar p{font-size:12px;opacity:0.8}
+  .chat-messages{padding:16px;display:flex;flex-direction:column;gap:8px}
+  .chat-msg{padding:10px 14px;border-radius:12px;font-size:13px;max-width:85%;animation:fadeIn 0.3s ease}
+  .chat-msg.bot{background:var(--surface-3);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px}
+  .chat-msg.user{background:var(--accent);color:white;align-self:flex-end;border-bottom-right-radius:4px}
+  .chat-input-row{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border)}
+  .chat-input{flex:1;padding:8px 12px;background:var(--surface-3);border:1px solid var(--border);border-radius:20px;color:var(--text-primary);font-size:12px;outline:none}
+  .chat-input:focus{border-color:var(--accent)}
+  .chat-send{background:var(--accent);color:white;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:var(--transition)}
+  .chat-send:hover{background:var(--accent-light)}
+
+  /* Conversation Thread */
+  .conv-thread{display:flex;flex-direction:column;gap:8px;padding:12px 0}
+  .conv-msg{display:flex;gap:10px;align-items:flex-start}
+  .conv-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+  .conv-bubble{flex:1}
+  .conv-name{font-size:11px;font-weight:600;margin-bottom:2px}
+  .conv-text{font-size:13px;color:var(--text-secondary);line-height:1.4}
+  .conv-time{font-size:10px;color:var(--text-muted);margin-top:2px}
+
+  /* Email Template */
+  .email-preview{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;overflow:hidden;transition:var(--transition);cursor:pointer}
+  .email-preview:hover{border-color:var(--border-hover)}
+  .email-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .email-header .subject{font-weight:600;display:flex;align-items:center;gap:6px;flex:1}
+  .email-chevron{color:var(--text-muted);transition:var(--transition);font-size:14px}
+  .email-preview.expanded .email-chevron{transform:rotate(180deg)}
+  .email-body{padding:0 16px 16px;display:none;border-top:1px solid var(--border);padding-top:12px;color:var(--text-secondary);font-size:12px;line-height:1.6}
+  .email-preview.expanded .email-body{display:block;animation:fadeIn 0.2s ease}
+
+  /* Invoice Row */
+  .invoice-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:var(--transition);border-radius:var(--radius-xs)}
+  .invoice-row:hover{background:var(--surface-2)}
+  .invoice-row:last-child{border-bottom:none}
+  .invoice-client{font-weight:600;font-size:14px}
+  .invoice-amount{font-size:16px;font-weight:700;color:var(--green)}
+  .invoice-detail{display:none;padding:12px 16px;font-size:12px;color:var(--text-secondary);background:var(--surface-2);border-radius:var(--radius-xs);margin:-4px 0 8px;line-height:1.5}
+  .invoice-detail.show{display:block;animation:fadeIn 0.2s ease}
+
+  /* Invoice Preview Modal */
+  .invoice-doc{background:#ffffff;color:#1a1a1a;border-radius:var(--radius);padding:36px;max-width:560px;width:100%;font-size:13px;line-height:1.6}
+  .invoice-doc .inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;padding-bottom:20px;border-bottom:2px solid #4F46E5}
+  .invoice-doc .inv-logo{font-size:22px;font-weight:800;color:#4F46E5;letter-spacing:-0.5px}
+  .invoice-doc .inv-logo span{display:block;font-size:11px;font-weight:400;color:#666;letter-spacing:0;margin-top:2px}
+  .invoice-doc .inv-number{text-align:right;font-size:12px;color:#666}
+  .invoice-doc .inv-number strong{display:block;font-size:20px;color:#1a1a1a;letter-spacing:-0.3px}
+  .invoice-doc .inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}
+  .invoice-doc .inv-party-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#999;margin-bottom:4px}
+  .invoice-doc .inv-party-name{font-weight:700;font-size:14px;color:#1a1a1a}
+  .invoice-doc .inv-party-detail{font-size:12px;color:#666}
+  .invoice-doc table{width:100%;border-collapse:collapse;margin-bottom:20px}
+  .invoice-doc th{background:#f5f5f5;padding:10px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#666;text-align:left;border-bottom:1px solid #e0e0e0}
+  .invoice-doc th:last-child,.invoice-doc td:last-child{text-align:right}
+  .invoice-doc td{padding:10px 12px;border-bottom:1px solid #f0f0f0;color:#333}
+  .invoice-doc tr:hover td{background:#fafafa}
+  .invoice-doc .inv-totals{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-top:8px;border-top:2px solid #e0e0e0}
+  .invoice-doc .inv-total-row{display:flex;gap:32px;font-size:13px}
+  .invoice-doc .inv-total-row.grand{font-size:18px;font-weight:800;color:#4F46E5;margin-top:4px;padding-top:8px;border-top:2px solid #4F46E5}
+  .invoice-doc .inv-footer{margin-top:24px;padding-top:16px;border-top:1px solid #e0e0e0;font-size:11px;color:#999;text-align:center}
+  .invoice-doc .inv-status{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700}
+  .invoice-doc .inv-status.paid{background:#dcfce7;color:#16a34a}
+  .invoice-doc .inv-status.active{background:#dbeafe;color:#2563eb}
+
+  /* Social Post Preview */
+  .social-post-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-width:480px}
+  .social-post-header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+  .social-post-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#833AB4,#FD1D1D,#F77737);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:white}
+  .social-post-handle{font-weight:700;font-size:13px}
+  .social-post-handle span{display:block;font-size:11px;font-weight:400;color:var(--text-muted)}
+  .social-post-image{width:100%;aspect-ratio:1;background:linear-gradient(135deg,#1e1b4b 0%,#312e81 30%,#4338ca 60%,#6366f1 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;position:relative}
+  .social-post-image .post-title{font-size:22px;font-weight:800;color:white;line-height:1.3;margin-bottom:8px;text-shadow:0 2px 8px rgba(0,0,0,0.3)}
+  .social-post-image .post-sub{font-size:13px;color:rgba(255,255,255,0.8)}
+  .social-post-image .post-brand{position:absolute;bottom:16px;right:16px;font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:0.5px}
+  .social-post-actions{display:flex;gap:16px;padding:12px 16px;font-size:20px;border-bottom:1px solid var(--border)}
+  .social-post-actions span{cursor:pointer;transition:var(--transition)}
+  .social-post-actions span:hover{transform:scale(1.2)}
+  .social-post-caption{padding:12px 16px;font-size:13px;color:var(--text-secondary);line-height:1.5}
+  .social-post-caption strong{color:var(--text-primary)}
+  .social-post-tags{padding:0 16px 12px;font-size:12px;color:var(--accent-light)}
+  .social-post-engagement{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted)}
+
+  /* Bar chart */
+  .bar-chart{display:flex;align-items:flex-end;gap:12px;height:140px;padding-top:8px;position:relative}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:var(--transition)}
+  .bar-col:hover{filter:brightness(1.15)}
+  .bar{border-radius:4px 4px 0 0;width:100%;min-height:4px;transition:0.6s ease;position:relative}
+  .bar-tooltip{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:var(--surface-3);border:1px solid var(--border);padding:3px 8px;border-radius:var(--radius-xs);font-size:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:var(--transition)}
+  .bar-col:hover .bar-tooltip{opacity:1}
+  .bar-label{font-size:10px;color:var(--text-muted);font-weight:500;white-space:nowrap}
+  .bar-value{font-size:11px;font-weight:600}
+
+  /* Lead Capture Form - Interactive */
+  .form-field{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-xs);padding:10px 12px;font-size:13px;color:var(--text-primary);outline:none;width:100%;transition:var(--transition);font-family:inherit}
+  .form-field:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow)}
+  .form-field::placeholder{color:var(--text-muted)}
+  select.form-field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6f80' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+  .form-btn{background:var(--accent);color:white;border:none;border-radius:var(--radius-xs);padding:12px;text-align:center;font-size:14px;font-weight:600;cursor:pointer;width:100%;transition:var(--transition);font-family:inherit}
+  .form-btn:hover{background:var(--accent-light);transform:translateY(-1px);box-shadow:0 4px 12px rgba(79,70,229,0.3)}
+  .form-btn:active{transform:translateY(0)}
+  .form-success{display:none;text-align:center;padding:24px;animation:fadeIn 0.3s ease}
+  .form-success .check{font-size:48px;margin-bottom:8px}
+  .form-success h3{color:var(--green);margin-bottom:4px}
+
+  /* Modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
+  .modal-overlay.show{display:flex}
+  .modal{background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius);padding:28px;max-width:620px;width:100%;box-shadow:var(--shadow-lg);animation:fadeIn 0.2s ease;max-height:85vh;overflow-y:auto}
+  .modal h3{font-size:18px;font-weight:700;margin-bottom:16px}
+  .modal-close{float:right;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:20px;padding:4px;transition:var(--transition)}
+  .modal-close:hover{color:var(--text-primary)}
+  .modal-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .modal-row:last-child{border-bottom:none}
+  .modal-label{color:var(--text-secondary)}
+  .modal-value{font-weight:600}
+
+  /* n8n Execution View */
+  .n8n-exec{background:#232528;border:1px solid #3a3d42;border-radius:var(--radius);overflow:hidden;margin-top:16px}
+  .n8n-exec-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#2a2d31;border-bottom:1px solid #3a3d42;flex-wrap:wrap;gap:8px}
+  .n8n-exec-title{font-size:13px;font-weight:600;color:#c8c8c8}
+  .n8n-exec-status{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#6ad09e}
+  .n8n-exec-status .dot-green{width:6px;height:6px;border-radius:50%;background:#6ad09e}
+  .n8n-exec-meta{font-size:11px;color:#888}
+  .n8n-canvas{padding:24px 16px;overflow-x:auto;background:#1a1c1f}
+  .n8n-flow{display:flex;align-items:center;gap:0;min-width:700px;justify-content:center}
+  .n8n-node{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:80px;cursor:pointer;transition:var(--transition)}
+  .n8n-node:hover{transform:translateY(-2px)}
+  .n8n-node-box{width:52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid;position:relative}
+  .n8n-node-box .n8n-check{position:absolute;bottom:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:#6ad09e;color:#1a1c1f;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .n8n-node-box .n8n-items{position:absolute;top:-8px;right:-10px;background:#3a3d42;color:#c8c8c8;font-size:9px;font-weight:600;padding:1px 5px;border-radius:8px;white-space:nowrap}
+  .n8n-node-label{font-size:10px;color:#c8c8c8;text-align:center;max-width:90px;line-height:1.2;font-weight:500}
+  .n8n-node-sub{font-size:9px;color:#666;text-align:center}
+  .n8n-connector{width:32px;height:2px;background:#555;position:relative;flex-shrink:0}
+  .n8n-connector::after{content:'';position:absolute;right:-3px;top:-3px;border:4px solid transparent;border-left:5px solid #555}
+  .n8n-branch{display:flex;flex-direction:column;gap:16px;align-items:center;margin-left:-1px}
+  .n8n-branch-line{width:2px;height:16px;background:#555}
+  .n8n-branch-label{font-size:9px;font-weight:700;padding:1px 6px;border-radius:6px}
+  .n8n-branch-label.true{background:rgba(106,208,158,0.15);color:#6ad09e}
+  .n8n-branch-label.false{background:rgba(239,68,68,0.15);color:#ef4444}
+  .n8n-branch-row{display:flex;align-items:center;gap:0}
+
+  /* Contact row click hint */
+  #contactsBody tr td:first-child{position:relative;padding-left:12px}
+  #contactsBody tr:hover td:first-child::before{content:'→';position:absolute;left:2px;top:50%;transform:translateY(-50%);color:var(--accent-light);font-weight:700;font-size:12px}
+
+  /* Conversation card clickable */
+  .conv-card-clickable{cursor:pointer;transition:var(--transition)}
+  .conv-card-clickable:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .conv-card-clickable:active{transform:scale(0.99)}
+  .conv-card-clickable .click-hint{font-size:10px;color:var(--text-muted);text-align:center;padding:4px 0;border-top:1px solid var(--border);transition:var(--transition)}
+  .conv-card-clickable:hover .click-hint{color:var(--accent-light)}
+
+  /* Responsive */
+  @media(max-width:768px){
+    .header h1{font-size:24px}
+    .stat-row{grid-template-columns:repeat(2,1fr)}
+    .grid-2,.grid-3{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><div id="modalContent"></div></div>
+</div>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-badge"><span class="dot"></span> LIVE ENVIRONMENT</div>
+    <h1>NeoVibeLabs</h1>
+    <p>GoHighLevel + n8n automation platform — CRM, pipeline management, marketing automation, and AI-powered lead qualification.</p>
+  </div>
+</div>
+
+<div class="nav-tabs" id="navTabs">
+  <div class="nav-tab active" data-tab="overview">Overview</div>
+  <div class="nav-tab" data-tab="pipelines">Pipelines</div>
+  <div class="nav-tab" data-tab="contacts">Contacts</div>
+  <div class="nav-tab" data-tab="automation">n8n Workflow</div>
+  <div class="nav-tab" data-tab="marketing">Marketing</div>
+  <div class="nav-tab" data-tab="sales">Sales & Invoices</div>
+  <div class="nav-tab" data-tab="conversations">Conversations</div>
+</div>
+
+<div class="main">
+
+<!-- ===== OVERVIEW ===== -->
+<div class="section active" id="overview">
+  <div class="stat-row" style="margin-top:24px">
+    <div class="stat" onclick="switchTab('contacts')"><div class="stat-value" style="color:var(--accent-light)">15</div><div class="stat-label">Contacts</div><div class="stat-trend" style="color:var(--green)">+3 this week</div></div>
+    <div class="stat" onclick="switchTab('sales')"><div class="stat-value" style="color:var(--green)">$16,400</div><div class="stat-label">Revenue</div><div class="stat-trend" style="color:var(--green)">4 invoices</div></div>
+    <div class="stat" onclick="switchTab('pipelines')"><div class="stat-value" style="color:var(--orange)">13</div><div class="stat-label">Pipeline Stages</div><div class="stat-trend" style="color:var(--text-muted)">2 pipelines</div></div>
+    <div class="stat" onclick="switchTab('automation')"><div class="stat-value" style="color:var(--blue)">12</div><div class="stat-label">n8n Nodes</div><div class="stat-trend" style="color:var(--green)">Active</div></div>
+    <div class="stat" onclick="switchTab('marketing')"><div class="stat-value" style="color:var(--purple)">4</div><div class="stat-label">Email Templates</div><div class="stat-trend" style="color:var(--text-muted)">Full sequence</div></div>
+    <div class="stat" onclick="switchTab('conversations')"><div class="stat-value" style="color:var(--cyan)">14</div><div class="stat-label">Messages</div><div class="stat-trend" style="color:var(--green)">5 threads</div></div>
+  </div>
+
+  <div class="section-title"><span class="icon" style="background:var(--accent-glow)">&#9889;</span> Platform Capabilities</div>
+  <div class="grid grid-3" style="margin-bottom:24px">
+    <div class="card card-clickable" onclick="switchTab('pipelines')">
+      <div class="card-header"><div class="card-title">&#128202; Smart Lead Pipeline</div><span class="badge badge-blue">7 Stages</span></div>
+      <div class="card-subtitle">Automation-focused sales pipeline with lead scoring, qualification routing, and automated follow-ups. 8 live opportunities.</div>
+    </div>
+    <div class="card card-clickable" onclick="switchTab('pipelines')">
+      <div class="card-header"><div class="card-title">&#128640; Marketing Campaign Pipeline</div><span class="badge badge-purple">6 Stages</span></div>
+      <div class="card-subtitle">Campaign lifecycle from awareness through conversion and retention. 8 opportunities with tracked monetary values.</div>
+    </div>
+    <div class="card card-clickable" onclick="switchTab('automation')">
+      <div class="card-header"><div class="card-title">&#129302; n8n Lead Auto-Qualifier</div><span class="badge badge-green">12 Nodes</span></div>
+      <div class="card-subtitle">Webhook-triggered workflow: lead scoring (0-100), conditional routing, pipeline creation, and Gmail alerts for hot leads.</div>
+    </div>
+    <div class="card card-clickable" onclick="showModal('calendar')">
+      <div class="card-header"><div class="card-title">&#128197; Strategy Consultation</div><span class="badge badge-cyan">Calendar</span></div>
+      <div class="card-subtitle">30-min booking calendar with availability windows, confirmation messages, and automated reminders.</div>
+    </div>
+    <div class="card card-clickable" onclick="switchTab('marketing')">
+      <div class="card-header"><div class="card-title">&#128172; Live Chat Widget</div><span class="badge badge-accent">Active</span></div>
+      <div class="card-subtitle">Branded chat widget with custom prompt, indigo theme, email capture, and auto-greeting for website visitors.</div>
+    </div>
+    <div class="card card-clickable" onclick="switchTab('marketing')">
+      <div class="card-header"><div class="card-title">&#128240; Social Planner</div><span class="badge badge-pink">Instagram</span></div>
+      <div class="card-subtitle">Connected Instagram account with scheduled posts, branded copy, hashtag strategy, and auto follow-up comments.</div>
+    </div>
+    <div class="card card-clickable" onclick="switchTab('marketing')">
+      <div class="card-header"><div class="card-title">&#128220; Lead Capture Form</div><span class="badge badge-orange">5 Fields</span></div>
+      <div class="card-subtitle">"Free Growth Audit" form — Name, Email, Phone, challenge dropdown, budget qualifier. CTA: "Get My Free Audit".</div>
+    </div>
+    <div class="card card-clickable" onclick="switchTab('sales')">
+      <div class="card-header"><div class="card-title">&#128176; Invoices & Payments</div><span class="badge badge-green">$16,400</span></div>
+      <div class="card-subtitle">4 professional invoices for closed deals — web dev, SEO, social ads, email marketing packages.</div>
+    </div>
+    <div class="card card-clickable" onclick="showModal('roi')">
+      <div class="card-header"><div class="card-title">&#9200; Daily ROI Report</div><span class="badge badge-orange">8AM IST</span></div>
+      <div class="card-subtitle">Automated daily pipeline report tracking opportunity values, win rates, and stage velocity metrics.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PIPELINES ===== -->
+<div class="section" id="pipelines">
+  <div class="section-title" style="margin-top:24px"><span class="icon" style="background:var(--blue-glow)">&#128202;</span> Smart Lead Pipeline</div>
+  <div class="section-desc">Click any opportunity card to view details. 7-stage pipeline from lead capture through close.</div>
+  <div class="card" style="margin-bottom:24px">
+    <div class="card-header"><div class="card-title">Pipeline Overview</div><span class="badge badge-green">$34,200 total value</span></div>
+    <div class="pipeline"><div class="pipeline-stages">
+      <div class="pipeline-stage"><div class="stage-header" style="background:#3b82f6;color:white"><span>New Lead</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('Priya Sharma','TechVentures Inc','$5,000','New Lead','high-intent, qualified','priya@techventures.io','Inbound form submission — requested growth audit')"><div class="name">Priya Sharma</div><div class="value">$5,000</div></div>
+      </div></div>
+      <div class="pipeline-stage"><div class="stage-header" style="background:#6366f1;color:white"><span>Contacted</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('Sarah Chen','BrightScale Marketing','$3,200','Contacted','high-intent, vip','sarah@brightscale.com','Initial call completed — strong interest in SEO package')"><div class="name">Sarah Chen</div><div class="value">$3,200</div></div>
+      </div></div>
+      <div class="pipeline-stage"><div class="stage-header" style="background:#8b5cf6;color:white"><span>Qualified</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('Marcus Johnson','Pinnacle Corp','$7,500','Qualified','qualified, demo-request','marcus@pinnaclecorp.com','Lead score: 90 — passed auto-qualification, demo scheduled')"><div class="name">Marcus Johnson</div><div class="value">$7,500</div></div>
+      </div></div>
+      <div class="pipeline-stage"><div class="stage-header" style="background:#a855f7;color:white"><span>Nurturing</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('Kevin O&apos;Brien','StartupForge','$2,800','Nurturing','needs-nurture','kevin@startupforge.co','In drip sequence — downloaded automation playbook')"><div class="name">Kevin O'Brien</div><div class="value">$2,800</div></div>
+      </div></div>
+      <div class="pipeline-stage"><div class="stage-header" style="background:#d946ef;color:white"><span>Proposal</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('Jennifer Williams','NovaEdge LLC','$4,500','Proposal Sent','high-intent, proposal','jennifer@novaedge.io','Email automation proposal sent — follow-up scheduled Friday')"><div class="name">Jennifer Williams</div><div class="value">$4,500</div></div>
+      </div></div>
+      <div class="pipeline-stage"><div class="stage-header" style="background:#10b981;color:white"><span>Won</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('David Kim','LuxeBrands','$8,200','Won','won, vip','david@luxebrands.com','Closed — website development + CRM setup. Invoice sent.')"><div class="name">David Kim</div><div class="value">$8,200</div></div>
+      </div></div>
+      <div class="pipeline-stage"><div class="stage-header" style="background:#ef4444;color:white"><span>Lost</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('Amanda Foster','GreenLeaf Co','$3,000','Lost','lost','amanda@greenleaf.com','Budget constraints — revisit Q4')"><div class="name">Amanda Foster</div><div class="value">$3,000</div></div>
+      </div></div>
+    </div></div>
+  </div>
+
+  <div class="section-title"><span class="icon" style="background:var(--purple-glow)">&#128640;</span> Marketing Campaign Pipeline</div>
+  <div class="section-desc">6-stage campaign lifecycle from brand awareness through advocacy.</div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Campaign Funnel</div><span class="badge badge-purple">$35,300 total value</span></div>
+    <div class="pipeline"><div class="pipeline-stages">
+      <div class="pipeline-stage"><div class="stage-header" style="background:#06b6d4;color:white"><span>Awareness</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('Rachel Torres','Swift Logistics','$3,500','Awareness','website-lead','rachel@swiftlogistics.com','Blog + LinkedIn content driving initial interest')"><div class="name">TechVentures Inc</div><div class="value">$3,500</div></div>
+      </div></div>
+      <div class="pipeline-stage"><div class="stage-header" style="background:#3b82f6;color:white"><span>Engagement</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('Lisa Nguyen','BloomHealth','$5,200','Engagement','website-lead','lisa@bloomhealth.co','Email open rate 45% — high engagement with nurture content')"><div class="name">BrightScale</div><div class="value">$5,200</div></div>
+      </div></div>
+      <div class="pipeline-stage"><div class="stage-header" style="background:#6366f1;color:white"><span>Consideration</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('Emily Watson','CreativeLab','$4,800','Consideration','referral','emily@creativelab.io','Comparing proposals — requested case studies')"><div class="name">Pinnacle Corp</div><div class="value">$4,800</div></div>
+      </div></div>
+      <div class="pipeline-stage"><div class="stage-header" style="background:#8b5cf6;color:white"><span>Conversion</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('Chris Thompson','Bold Media','$6,100','Conversion','high-intent','chris@boldmedia.co','Contract review stage — legal approval pending')"><div class="name">NovaEdge LLC</div><div class="value">$6,100</div></div>
+      </div></div>
+      <div class="pipeline-stage"><div class="stage-header" style="background:#10b981;color:white"><span>Retention</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('Sarah Chen','BrightScale','$8,500','Retention','vip','sarah@brightscale.com','Active client — 3-month SEO engagement, renewing')"><div class="name">Sarah Chen</div><div class="value">$8,500</div></div>
+      </div></div>
+      <div class="pipeline-stage"><div class="stage-header" style="background:#f59e0b;color:white"><span>Advocacy</span><span class="stage-count">1</span></div><div class="stage-body">
+        <div class="opp-card" onclick="showOppModal('Marcus Johnson','Pinnacle Corp','$7,200','Advocacy','qualified','marcus@pinnaclecorp.com','Referred 2 new clients — loyalty program active')"><div class="name">Marcus Johnson</div><div class="value">$7,200</div></div>
+      </div></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ===== CONTACTS ===== -->
+<div class="section" id="contacts">
+  <div class="section-title" style="margin-top:24px"><span class="icon" style="background:var(--green-glow)">&#128101;</span> Contact Database</div>
+  <div class="section-desc">Search, filter, and click any contact to view full profile.</div>
+  <div class="card">
+    <input class="search-bar" type="text" placeholder="Search contacts by name, email, or tag..." id="contactSearch" oninput="filterContacts()">
+    <div class="filter-row" id="tagFilters">
+      <div class="filter-btn active" data-filter="all" onclick="setFilter('all',this)">All (15)</div>
+      <div class="filter-btn" data-filter="high-intent" onclick="setFilter('high-intent',this)">High-Intent</div>
+      <div class="filter-btn" data-filter="qualified" onclick="setFilter('qualified',this)">Qualified</div>
+      <div class="filter-btn" data-filter="vip" onclick="setFilter('vip',this)">VIP</div>
+      <div class="filter-btn" data-filter="needs-nurture" onclick="setFilter('needs-nurture',this)">Nurture</div>
+      <div class="filter-btn" data-filter="won" onclick="setFilter('won',this)">Won</div>
+      <div class="filter-btn" data-filter="lost" onclick="setFilter('lost',this)">Lost</div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th onclick="sortTable(0)">Name &#8597;</th><th onclick="sortTable(1)">Email &#8597;</th><th>Tags</th><th onclick="sortTable(3)">Pipeline(s) &#8597;</th></tr></thead>
+      <tbody id="contactsBody">
+        <tr data-tags="high-intent,qualified" onclick="showContactModal('Priya Sharma','priya@techventures.io','high-intent, qualified','Smart Lead, Marketing','+1 (415) 555-1234','TechVentures Inc')"><td><strong>Priya Sharma</strong></td><td>priya@techventures.io</td><td><span class="badge badge-blue">high-intent</span> <span class="badge badge-green">qualified</span></td><td>Smart Lead, Marketing</td></tr>
+        <tr data-tags="high-intent,vip" onclick="showContactModal('Sarah Chen','sarah@brightscale.com','high-intent, vip','Smart Lead, Marketing','+1 (628) 555-5678','BrightScale Marketing')"><td><strong>Sarah Chen</strong></td><td>sarah@brightscale.com</td><td><span class="badge badge-blue">high-intent</span> <span class="badge badge-purple">vip</span></td><td>Smart Lead, Marketing</td></tr>
+        <tr data-tags="qualified" onclick="showContactModal('Marcus Johnson','marcus@pinnaclecorp.com','qualified, demo-request','Smart Lead, Marketing','+1 (512) 555-9012','Pinnacle Corp')"><td><strong>Marcus Johnson</strong></td><td>marcus@pinnaclecorp.com</td><td><span class="badge badge-green">qualified</span> <span class="badge badge-orange">demo-request</span></td><td>Smart Lead, Marketing</td></tr>
+        <tr data-tags="high-intent,qualified" onclick="showContactModal('Jennifer Williams','jennifer@novaedge.io','high-intent, proposal','Smart Lead, Marketing','+1 (347) 555-3456','NovaEdge LLC')"><td><strong>Jennifer Williams</strong></td><td>jennifer@novaedge.io</td><td><span class="badge badge-blue">high-intent</span> <span class="badge badge-green">proposal</span></td><td>Smart Lead, Marketing</td></tr>
+        <tr data-tags="needs-nurture" onclick="showContactModal('Kevin O\'Brien','kevin@startupforge.co','needs-nurture','Smart Lead, Marketing','+1 (206) 555-7890','StartupForge')"><td><strong>Kevin O'Brien</strong></td><td>kevin@startupforge.co</td><td><span class="badge badge-orange">needs-nurture</span></td><td>Smart Lead, Marketing</td></tr>
+        <tr data-tags="won,vip" onclick="showContactModal('David Kim','david@luxebrands.com','won, vip','Smart Lead, Marketing','+1 (310) 555-2345','LuxeBrands')"><td><strong>David Kim</strong></td><td>david@luxebrands.com</td><td><span class="badge badge-green">won</span> <span class="badge badge-purple">vip</span></td><td>Smart Lead, Marketing</td></tr>
+        <tr data-tags="lost" onclick="showContactModal('Amanda Foster','amanda@greenleaf.com','lost','Smart Lead','+1 (503) 555-6789','GreenLeaf Co')"><td><strong>Amanda Foster</strong></td><td>amanda@greenleaf.com</td><td><span class="badge badge-red">lost</span></td><td>Smart Lead</td></tr>
+        <tr data-tags="high-intent" onclick="showContactModal('Rachel Torres','rachel@swiftlogistics.com','website-lead','Smart Lead, Marketing','+1 (713) 555-0123','Swift Logistics')"><td><strong>Rachel Torres</strong></td><td>rachel@swiftlogistics.com</td><td><span class="badge badge-blue">website-lead</span></td><td>Smart Lead, Marketing</td></tr>
+        <tr data-tags="high-intent" onclick="showContactModal('James Mitchell','james@quantumdata.io','demo-request','Smart Lead','+1 (408) 555-4567','QuantumData')"><td><strong>James Mitchell</strong></td><td>james@quantumdata.io</td><td><span class="badge badge-orange">demo-request</span></td><td>Smart Lead</td></tr>
+        <tr data-tags="high-intent" onclick="showContactModal('Lisa Nguyen','lisa@bloomhealth.co','website-lead','Marketing','+1 (650) 555-8901','BloomHealth')"><td><strong>Lisa Nguyen</strong></td><td>lisa@bloomhealth.co</td><td><span class="badge badge-blue">website-lead</span></td><td>Marketing</td></tr>
+        <tr data-tags="qualified" onclick="showContactModal('Daniel Cooper','daniel@ridgelinedev.com','qualified','Smart Lead','+1 (720) 555-2345','Ridgeline Dev')"><td><strong>Daniel Cooper</strong></td><td>daniel@ridgelinedev.com</td><td><span class="badge badge-green">qualified</span></td><td>Smart Lead</td></tr>
+        <tr data-tags="high-intent" onclick="showContactModal('Emily Watson','emily@creativelab.io','referral','Marketing','+1 (415) 555-6789','CreativeLab')"><td><strong>Emily Watson</strong></td><td>emily@creativelab.io</td><td><span class="badge badge-cyan">referral</span></td><td>Marketing</td></tr>
+        <tr data-tags="vip" onclick="showContactModal('Robert Singh','robert@apexfinance.com','vip','Marketing','+1 (212) 555-0123','Apex Finance')"><td><strong>Robert Singh</strong></td><td>robert@apexfinance.com</td><td><span class="badge badge-purple">vip</span></td><td>Marketing</td></tr>
+        <tr data-tags="needs-nurture" onclick="showContactModal('Michelle Park','michelle@zenithpr.com','needs-nurture','Smart Lead','+1 (312) 555-4567','Zenith PR')"><td><strong>Michelle Park</strong></td><td>michelle@zenithpr.com</td><td><span class="badge badge-orange">needs-nurture</span></td><td>Smart Lead</td></tr>
+        <tr data-tags="high-intent" onclick="showContactModal('Chris Thompson','chris@boldmedia.co','high-intent','Marketing','+1 (305) 555-8901','Bold Media')"><td><strong>Chris Thompson</strong></td><td>chris@boldmedia.co</td><td><span class="badge badge-blue">high-intent</span></td><td>Marketing</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ===== N8N WORKFLOW ===== -->
+<div class="section" id="automation">
+  <div class="section-title" style="margin-top:24px"><span class="icon" style="background:var(--green-glow)">&#129302;</span> Lead Auto-Qualification & Router</div>
+  <div class="section-desc">Click any node for details. Try the interactive lead scoring simulator below.</div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="stat-value" style="color:var(--green)">12</div><div class="stat-label">Nodes</div></div>
+    <div class="stat"><div class="stat-value" style="color:var(--accent-light)">100</div><div class="stat-label">Max Lead Score</div></div>
+    <div class="stat"><div class="stat-value" style="color:var(--orange)">60+</div><div class="stat-label">Qualified Threshold</div></div>
+    <div class="stat"><div class="stat-value" style="color:var(--blue)">$3,500</div><div class="stat-label">Auto Opp Value</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header"><div class="card-title">Workflow Architecture</div><span class="badge badge-green">Execution #647 Succeeded</span></div>
+    <div class="flow-container">
+      <div class="flow-nodes">
+        <div class="flow-node" style="border-color:var(--orange)" onclick="toggleNode(this)" data-detail="Receives POST from GHL form submissions or external triggers. Path: /webhook/ghl-lead-intake"><div class="node-icon">&#9889;</div><div class="node-label">GHL Webhook</div><div class="node-type">Trigger (POST)</div><div class="node-detail"></div></div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-node" style="border-color:var(--blue)" onclick="toggleNode(this)" data-detail="Fetches full contact profile from GHL using contactId — name, email, phone, tags, company, source."><div class="node-icon">&#128269;</div><div class="node-label">Get Contact</div><div class="node-type">HighLevel API</div><div class="node-detail"></div></div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-node" style="border-color:var(--purple)" onclick="toggleNode(this)" data-detail="Computes lead score: Email (+30) + Phone (+30) + Tags (+20) + Name (+20) = max 100. Qualified threshold: 60+"><div class="node-icon">&#127919;</div><div class="node-label">Score & Qualify</div><div class="node-type">Lead Scoring 0-100</div><div class="node-detail"></div></div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-node" style="border-color:var(--cyan)" onclick="toggleNode(this)" data-detail="Boolean router: isQualified === true routes to Tag+Opportunity+Email path. False routes to Nurture+Log path."><div class="node-icon">&#8644;</div><div class="node-label">Is Qualified?</div><div class="node-type">If/Else Router</div><div class="node-detail"></div></div>
+      </div>
+      <div style="display:flex;gap:48px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+        <div style="text-align:center">
+          <div class="flow-branch-label yes" style="margin-bottom:8px;display:inline-block">&#10003; QUALIFIED (Score &ge; 60)</div>
+          <div style="display:flex;align-items:center;gap:0">
+            <div class="flow-node" style="border-color:var(--green)" onclick="toggleNode(this)" data-detail="Applies tags: qualified, high-intent, n8n-processed. Ensures lead is flagged for priority follow-up."><div class="node-icon">&#127991;</div><div class="node-label">Tag Qualified</div><div class="node-type">high-intent</div><div class="node-detail"></div></div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-node" style="border-color:var(--green)" onclick="toggleNode(this)" data-detail="Creates opportunity in Smart Lead Pipeline. Monetary value: $3,500. Auto-assigns to first stage."><div class="node-icon">&#128176;</div><div class="node-label">Create Opp</div><div class="node-type">$3,500 Pipeline</div><div class="node-detail"></div></div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-node" style="border-color:var(--green)" onclick="toggleNode(this)" data-detail="Sends HTML email to patniankit777@gmail.com with lead name, score, email, phone, and tags. Subject: Hot Lead Alert."><div class="node-icon">&#128231;</div><div class="node-label">Gmail Alert</div><div class="node-type">Hot Lead Email</div><div class="node-detail"></div></div>
+          </div>
+        </div>
+        <div style="text-align:center">
+          <div class="flow-branch-label no" style="margin-bottom:8px;display:inline-block">&#10007; NURTURE (Score &lt; 60)</div>
+          <div style="display:flex;align-items:center;gap:0">
+            <div class="flow-node" style="border-color:var(--red)" onclick="toggleNode(this)" data-detail="Applies tags: needs-nurture, incomplete-profile, n8n-processed. Routes to drip sequence."><div class="node-icon">&#127991;</div><div class="node-label">Tag Nurture</div><div class="node-type">needs-nurture</div><div class="node-detail"></div></div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-node" style="border-color:var(--red)" onclick="toggleNode(this)" data-detail="POST to webhook endpoint logging contact for nurture queue. Includes contactId, score, and timestamp."><div class="node-icon">&#128203;</div><div class="node-label">Log Queue</div><div class="node-type">HTTP Webhook</div><div class="node-detail"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- n8n Execution View -->
+  <div class="n8n-exec" style="margin-bottom:16px">
+    <div class="n8n-exec-header">
+      <div>
+        <div class="n8n-exec-title">GHL Lead Auto-Qualification & Router</div>
+        <div class="n8n-exec-meta">Personal / 0 of 1 active</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="n8n-exec-status"><span class="dot-green"></span> Succeeded in 16ms</div>
+        <div class="n8n-exec-meta">ID#647 · Aug 20, 14:45:42</div>
+      </div>
+    </div>
+    <div class="n8n-canvas">
+      <div style="display:flex;flex-direction:column;gap:20px;align-items:center">
+        <!-- Main row -->
+        <div class="n8n-flow">
+          <div class="n8n-node" onclick="showModal('n8n-webhook')">
+            <div class="n8n-node-box" style="border-color:#ff6d5a;background:rgba(255,109,90,0.08)">
+              <span>&#9889;</span>
+              <div class="n8n-check">&#10003;</div>
+              <div class="n8n-items">1 item</div>
+            </div>
+            <div class="n8n-node-label">Webhook - New Lead</div>
+          </div>
+          <div class="n8n-connector" style="width:20px"></div>
+          <div style="font-size:9px;color:#666;padding:0 2px">POST</div>
+          <div class="n8n-connector" style="width:20px"></div>
+          <div class="n8n-node" onclick="showModal('n8n-getcontact')">
+            <div class="n8n-node-box" style="border-color:#6ad09e;background:rgba(106,208,158,0.08)">
+              <span style="font-size:18px">&#8679;&#8681;</span>
+              <div class="n8n-check">&#10003;</div>
+              <div class="n8n-items">1 item</div>
+            </div>
+            <div class="n8n-node-label">GHL - Get Contact Details</div>
+            <div class="n8n-node-sub">get: contact</div>
+          </div>
+          <div class="n8n-connector"></div>
+          <div class="n8n-node" onclick="showModal('n8n-score')">
+            <div class="n8n-node-box" style="border-color:#9b87f5;background:rgba(155,135,245,0.08)">
+              <span style="font-size:18px">&#9998;</span>
+              <div class="n8n-check">&#10003;</div>
+              <div class="n8n-items">1 item</div>
+            </div>
+            <div class="n8n-node-label">Score & Qualify Lead</div>
+            <div class="n8n-node-sub">manual</div>
+          </div>
+          <div class="n8n-connector"></div>
+          <div class="n8n-node" onclick="showModal('n8n-if')">
+            <div class="n8n-node-box" style="border-color:#f5c542;background:rgba(245,197,66,0.08)">
+              <span style="font-size:16px">&#9670;</span>
+              <div class="n8n-check">&#10003;</div>
+              <div class="n8n-items">1 item</div>
+            </div>
+            <div class="n8n-node-label">Is Lead Qualified?</div>
+          </div>
+        </div>
+        <!-- Branch rows -->
+        <div style="display:flex;gap:60px;flex-wrap:wrap;justify-content:center">
+          <div style="text-align:center">
+            <div class="n8n-branch-label true" style="margin-bottom:8px;display:inline-block">true</div>
+            <div class="n8n-flow">
+              <div class="n8n-node" onclick="showModal('n8n-tagq')">
+                <div class="n8n-node-box" style="border-color:#6ad09e;background:rgba(106,208,158,0.08)">
+                  <span style="font-size:18px">&#8679;&#8681;</span>
+                  <div class="n8n-check">&#10003;</div>
+                  <div class="n8n-items">1 item</div>
+                </div>
+                <div class="n8n-node-label">GHL - Tag as Qualified</div>
+                <div class="n8n-node-sub">update: contact</div>
+              </div>
+              <div class="n8n-connector"></div>
+              <div class="n8n-node" onclick="showModal('n8n-opp')">
+                <div class="n8n-node-box" style="border-color:#6ad09e;background:rgba(106,208,158,0.08)">
+                  <span style="font-size:18px">&#8679;&#8681;</span>
+                  <div class="n8n-check">&#10003;</div>
+                  <div class="n8n-items">1 item</div>
+                </div>
+                <div class="n8n-node-label">GHL - Create Opportunity</div>
+                <div class="n8n-node-sub">create: opportunity</div>
+              </div>
+              <div class="n8n-connector"></div>
+              <div class="n8n-node" onclick="showModal('n8n-gmail')">
+                <div class="n8n-node-box" style="border-color:#e74c3c;background:rgba(231,76,60,0.08)">
+                  <span style="font-size:16px">&#9993;</span>
+                  <div class="n8n-check">&#10003;</div>
+                  <div class="n8n-items">1 item</div>
+                </div>
+                <div class="n8n-node-label">Notify Team - Hot Lead</div>
+                <div class="n8n-node-sub">send: message</div>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:center">
+            <div class="n8n-branch-label false" style="margin-bottom:8px;display:inline-block">false</div>
+            <div class="n8n-flow">
+              <div class="n8n-node" onclick="showModal('n8n-tagn')">
+                <div class="n8n-node-box" style="border-color:#6ad09e;background:rgba(106,208,158,0.08)">
+                  <span style="font-size:18px">&#8679;&#8681;</span>
+                </div>
+                <div class="n8n-node-label">GHL - Tag for Nurture</div>
+                <div class="n8n-node-sub">update: contact</div>
+              </div>
+              <div class="n8n-connector"></div>
+              <div class="n8n-node" onclick="showModal('n8n-log')">
+                <div class="n8n-node-box" style="border-color:#3b82f6;background:rgba(59,130,246,0.08)">
+                  <span style="font-size:16px">&#127760;</span>
+                </div>
+                <div class="n8n-node-label">Log - Nurture Queue</div>
+                <div class="n8n-node-sub">POST: https://hooks.example...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lead Score Simulator -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:4px">&#127918; Lead Score Simulator</div>
+    <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">Toggle signals on/off to see how the scoring engine works in real-time.</div>
+    <div class="sim-card">
+      <div class="sim-row"><div class="sim-label">Has Email Address</div><div style="display:flex;align-items:center;gap:12px"><div class="sim-points" id="pts-email" style="color:var(--text-muted)">+0</div><div class="toggle" id="tog-email" onclick="toggleSim(this,'email',30)"></div></div></div>
+      <div class="sim-row"><div class="sim-label">Has Phone Number</div><div style="display:flex;align-items:center;gap:12px"><div class="sim-points" id="pts-phone" style="color:var(--text-muted)">+0</div><div class="toggle" id="tog-phone" onclick="toggleSim(this,'phone',30)"></div></div></div>
+      <div class="sim-row"><div class="sim-label">Has Tags Applied</div><div style="display:flex;align-items:center;gap:12px"><div class="sim-points" id="pts-tags" style="color:var(--text-muted)">+0</div><div class="toggle" id="tog-tags" onclick="toggleSim(this,'tags',20)"></div></div></div>
+      <div class="sim-row"><div class="sim-label">Has First Name</div><div style="display:flex;align-items:center;gap:12px"><div class="sim-points" id="pts-name" style="color:var(--text-muted)">+0</div><div class="toggle" id="tog-name" onclick="toggleSim(this,'name',20)"></div></div></div>
+      <div class="sim-result nurture" id="simResult"><span>Score: <span id="simScore">0</span> / 100</span><span id="simStatus">&#10132; Nurture Path</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MARKETING ===== -->
+<div class="section" id="marketing">
+  <div class="section-title" style="margin-top:24px"><span class="icon" style="background:var(--pink-glow)">&#128232;</span> Marketing Assets</div>
+
+  <div class="grid grid-2" style="margin-bottom:24px">
+    <div>
+      <div class="card-title" style="margin-bottom:12px">Email Templates — click to expand</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="email-preview" onclick="toggleEmail(this)">
+          <div class="email-header"><div class="subject"><span class="badge badge-green" style="font-size:10px">Welcome</span> Welcome to NeoVibeLabs</div><span class="email-chevron">&#9660;</span></div>
+          <div class="email-body">Hi {{contact.first_name}},<br><br>Welcome aboard! We're excited to have you join the NeoVibeLabs community.<br><br>Here's what to expect from our automation-first approach:<br>&#8226; A dedicated strategy call within 48 hours<br>&#8226; Custom pipeline setup tailored to your business<br>&#8226; Weekly performance reports with actionable insights<br><br>Ready to get started? Reply to this email or book a call directly from our calendar.<br><br>— The NeoVibeLabs Team</div>
+        </div>
+        <div class="email-preview" onclick="toggleEmail(this)">
+          <div class="email-header"><div class="subject"><span class="badge badge-blue" style="font-size:10px">Follow-Up</span> Quick Follow-Up on Your Inquiry</div><span class="email-chevron">&#9660;</span></div>
+          <div class="email-body">Hi {{contact.first_name}},<br><br>I wanted to circle back on your recent inquiry about our services.<br><br>We've helped businesses like yours increase lead conversion by 40% and reduce response time from 24 hours to under 5 minutes — all through smart automation.<br><br>I'd love to show you exactly how it works. Would you have 15 minutes this week for a quick walkthrough?<br><br>Best,<br>Ankit @ NeoVibeLabs</div>
+        </div>
+        <div class="email-preview" onclick="toggleEmail(this)">
+          <div class="email-header"><div class="subject"><span class="badge badge-purple" style="font-size:10px">Nurture</span> 3 Ways Automation Can Save You 10hrs/Week</div><span class="email-chevron">&#9660;</span></div>
+          <div class="email-body">Hi {{contact.first_name}},<br><br>Most business owners spend 10+ hours a week on tasks that could run on autopilot. Here are three quick wins:<br><br>1. <strong>Automated lead follow-ups</strong> — respond in seconds, not hours<br>2. <strong>Smart pipeline routing</strong> — leads go to the right stage automatically<br>3. <strong>Scheduled reporting</strong> — daily ROI updates delivered to your inbox<br><br>Want to see these in action? Book a free strategy session and we'll map it out together.<br><br>— NeoVibeLabs</div>
+        </div>
+        <div class="email-preview" onclick="toggleEmail(this)">
+          <div class="email-header"><div class="subject"><span class="badge badge-orange" style="font-size:10px">Re-engage</span> We Haven't Heard from You</div><span class="email-chevron">&#9660;</span></div>
+          <div class="email-body">Hi {{contact.first_name}},<br><br>It's been a while since we connected! No worries — we know things get busy.<br><br>Since we last spoke, we've launched some powerful new capabilities:<br>&#8226; AI-powered lead scoring with n8n<br>&#8226; Instagram social planner integration<br>&#8226; Automated ROI dashboards<br><br>If any of these could help your business, I'd love to reconnect. Reply "INTERESTED" and I'll send over a quick overview.<br><br>Best,<br>Ankit @ NeoVibeLabs</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card-title" style="margin-bottom:12px">Chat Widget</div>
+      <div class="chat-preview" id="chatWidget">
+        <div class="chat-header-bar"><h4>Chat with NeoVibeLabs</h4><p>We typically reply within minutes</p></div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-msg bot">Hi there! How can we help you grow your business today?</div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chatInput" type="text" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="chat-send" onclick="sendChat()">&#10148;</button>
+        </div>
+      </div>
+
+      <div class="card-title" style="margin:20px 0 12px">Lead Capture Form</div>
+      <div class="card" style="padding:16px" id="formCard">
+        <div id="formFields">
+          <div style="font-weight:700;font-size:15px;margin-bottom:4px">Free Growth Audit</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">Fill out the form to see it in action</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <input class="form-field" type="text" placeholder="Full Name" id="formName">
+            <input class="form-field" type="email" placeholder="Email Address" id="formEmail">
+            <input class="form-field" type="tel" placeholder="Phone Number" id="formPhone">
+            <select class="form-field" id="formChallenge"><option value="" disabled selected>What's your biggest challenge?</option><option>Not enough leads</option><option>Leads but no follow-up system</option><option>Too many tools / nothing connected</option><option>Need better reporting</option></select>
+            <select class="form-field" id="formBudget"><option value="" disabled selected>Monthly marketing budget</option><option>Under $1,000</option><option>$1,000-$5,000</option><option>$5,000-$10,000</option><option>$10,000+</option></select>
+            <button class="form-btn" onclick="submitForm()">Get My Free Audit</button>
+          </div>
+        </div>
+        <div class="form-success" id="formSuccess">
+          <div class="check">&#10003;</div>
+          <h3>Submission Received!</h3>
+          <p style="color:var(--text-secondary);font-size:13px;margin-top:4px">Lead captured and routed to n8n qualification workflow.</p>
+          <button class="form-btn" style="margin-top:12px;max-width:200px;margin-left:auto;margin-right:auto" onclick="resetForm()">Submit Another</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon" style="background:var(--pink-glow)">&#128240;</span> Social Planner — Instagram</div>
+  <div class="section-desc">Connected account: @neoframes_ankitpatni · Post composer with Velora Radiance Gummy campaign</div>
+  <div class="grid grid-2">
+    <div class="social-post-card">
+      <div class="social-post-header">
+        <div class="social-post-avatar">N</div>
+        <div class="social-post-handle">neoframes_ankitpatni<span>Instagram · Post Composer</span></div>
+        <span class="badge badge-orange" style="margin-left:auto">Draft</span>
+      </div>
+      <div class="social-post-image" style="background:linear-gradient(135deg,#2d1b4e 0%,#5c2d82 25%,#d4618c 50%,#f5a0b8 75%,#fad4e0 100%);position:relative">
+        <div style="font-size:42px;font-weight:200;color:rgba(255,255,255,0.9);letter-spacing:8px;text-transform:uppercase;margin-bottom:4px;text-shadow:0 2px 16px rgba(0,0,0,0.3)">RADIANCE</div>
+        <div style="background:rgba(255,255,255,0.15);backdrop-filter:blur(8px);border-radius:16px;padding:12px 24px;margin-top:8px">
+          <div style="font-size:14px;font-weight:700;color:white;letter-spacing:1px">VELORA</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.8);letter-spacing:0.5px">RADIANCE GUMMY</div>
+        </div>
+        <div class="post-brand">@neoframes_ankitpatni</div>
+      </div>
+      <div class="social-post-actions">
+        <span onclick="this.textContent=this.textContent==='♡'?'♥':'♡';this.style.color=this.textContent==='♥'?'#ef4444':''">♡</span>
+        <span>💬</span>
+        <span>✈</span>
+        <span style="margin-left:auto">🔖</span>
+      </div>
+      <div class="social-post-caption"><strong>neoframes_ankitpatni</strong> Hey this is GoHighLevel Social Media Planner for Velora Radiance Gummy</div>
+      <div class="social-post-engagement">
+        <span>JUST NOW</span>
+        <span>·</span>
+        <span>📊 Draft — Post Composer</span>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title" style="margin-bottom:12px">GHL Social Planner</div>
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:12px">
+          <div style="display:flex;gap:0;font-size:11px;font-weight:600;border-bottom:1px solid var(--border)">
+            <div style="padding:8px 12px;color:var(--accent-light);border-bottom:2px solid var(--accent-light)">Planner</div>
+            <div style="padding:8px 12px;color:var(--text-muted)">Content</div>
+            <div style="padding:8px 12px;color:var(--text-muted)">Comments</div>
+            <div style="padding:8px 12px;color:var(--text-muted)">Statistics</div>
+          </div>
+          <div style="padding:10px 12px;font-size:11px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
+              <div style="color:var(--text-muted);font-weight:600;display:flex;gap:16px"><span>Caption</span><span>Media</span><span>Status</span><span>Type</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;cursor:pointer" onclick="showModal('social-detail')">
+              <div style="display:flex;align-items:center;gap:12px">
+                <span style="color:var(--text-secondary);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Hey this is GoHighLevel Social Media Pl...</span>
+                <div style="width:24px;height:24px;border-radius:4px;background:linear-gradient(135deg,#5c2d82,#d4618c);flex-shrink:0"></div>
+                <span class="badge badge-orange" style="font-size:9px;padding:2px 6px">Draft</span>
+                <span style="color:var(--text-muted)">Post composer</span>
+              </div>
+            </div>
+            <div style="color:var(--text-muted);font-size:10px;margin-top:4px">1 to 1 of 1 result(s)</div>
+          </div>
+        </div>
+        <div class="modal-row"><div class="modal-label">Platform</div><div class="modal-value">Instagram</div></div>
+        <div class="modal-row"><div class="modal-label">Account</div><div class="modal-value">@neoframes_ankitpatni</div></div>
+        <div class="modal-row"><div class="modal-label">Status</div><div class="modal-value"><span class="badge badge-orange">Draft</span></div></div>
+        <div class="modal-row"><div class="modal-label">Post Type</div><div class="modal-value">Post Composer</div></div>
+        <div class="modal-row"><div class="modal-label">Content</div><div class="modal-value">Velora Radiance Gummy — product promo</div></div>
+        <div class="modal-row"><div class="modal-label">Media</div><div class="modal-value">1 image attached</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SALES & INVOICES ===== -->
+<div class="section" id="sales">
+  <div class="section-title" style="margin-top:24px"><span class="icon" style="background:var(--green-glow)">&#128176;</span> Sales & Invoices</div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="stat-value" style="color:var(--green)">$16,400</div><div class="stat-label">Total Revenue</div></div>
+    <div class="stat"><div class="stat-value" style="color:var(--accent-light)">4</div><div class="stat-label">Invoices</div></div>
+    <div class="stat"><div class="stat-value" style="color:var(--orange)">$4,100</div><div class="stat-label">Avg Deal Size</div></div>
+    <div class="stat"><div class="stat-value" style="color:var(--blue)">100%</div><div class="stat-label">Collection Rate</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px">
+    <div class="card-title" style="margin-bottom:16px">Revenue by Service — hover for details</div>
+    <div class="bar-chart" id="barChart"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:4px">Invoices — click to view invoice copy</div>
+    <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">Each invoice opens as a professional invoice document preview.</div>
+    <div id="invoiceList">
+      <div class="invoice-row" onclick="showInvoiceModal(0)"><div><div class="invoice-client">David Kim — LuxeBrands</div><div style="font-size:12px;color:var(--text-secondary)">Website Development & CRM Setup</div></div><div style="display:flex;align-items:center;gap:10px"><span class="badge badge-green">Paid</span><div class="invoice-amount">$5,200</div></div></div>
+      <div class="invoice-row" onclick="showInvoiceModal(1)"><div><div class="invoice-client">Sarah Chen — BrightScale</div><div style="font-size:12px;color:var(--text-secondary)">SEO & Content Strategy (3-month)</div></div><div style="display:flex;align-items:center;gap:10px"><span class="badge badge-blue">Active</span><div class="invoice-amount">$4,800</div></div></div>
+      <div class="invoice-row" onclick="showInvoiceModal(2)"><div><div class="invoice-client">Marcus Johnson — Pinnacle Corp</div><div style="font-size:12px;color:var(--text-secondary)">Social Media Advertising Campaign</div></div><div style="display:flex;align-items:center;gap:10px"><span class="badge badge-green">Paid</span><div class="invoice-amount">$3,900</div></div></div>
+      <div class="invoice-row" onclick="showInvoiceModal(3)"><div><div class="invoice-client">Jennifer Williams — NovaEdge</div><div style="font-size:12px;color:var(--text-secondary)">Email Marketing Automation Package</div></div><div style="display:flex;align-items:center;gap:10px"><span class="badge badge-green">Paid</span><div class="invoice-amount">$2,500</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONVERSATIONS ===== -->
+<div class="section" id="conversations">
+  <div class="section-title" style="margin-top:24px"><span class="icon" style="background:var(--cyan-glow)">&#128172;</span> Conversations</div>
+  <div class="section-desc">14 messages across 5 active threads. Click any conversation for a quick summary.</div>
+
+  <div class="grid grid-2">
+    <div class="card conv-card-clickable" onclick="showConvModal('Priya Sharma','TechVentures Inc','priya@techventures.io','+1 (415) 555-1234','high-intent, qualified','Active','3 messages','Today, 9:15 AM','Strategy call booked for Thursday 2pm. Client wants to automate lead follow-ups — losing too many leads currently. High intent.')">
+      <div class="card-header"><div class="card-title">Priya Sharma</div><span class="badge badge-green">Active</span></div>
+      <div class="conv-thread">
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--accent-glow);color:var(--accent-light)">NV</div><div class="conv-bubble"><div class="conv-name">NeoVibeLabs</div><div class="conv-text">Hi Priya! Thanks for your interest in our growth automation services. When would be a good time for a quick strategy call?</div><div class="conv-time">Today, 9:15 AM</div></div></div>
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--pink-glow);color:var(--pink)">PS</div><div class="conv-bubble"><div class="conv-name">Priya Sharma</div><div class="conv-text">Hi! I'm free Thursday afternoon. We're looking to automate our lead follow-ups — currently losing too many leads.</div><div class="conv-time">Today, 9:42 AM</div></div></div>
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--accent-glow);color:var(--accent-light)">NV</div><div class="conv-bubble"><div class="conv-name">NeoVibeLabs</div><div class="conv-text">Thursday at 2pm works! I'll send a calendar invite. We've helped companies like TechVentures reduce lead response time from 24hrs to under 5 minutes.</div><div class="conv-time">Today, 9:48 AM</div></div></div>
+      </div>
+      <div class="click-hint">Click for conversation summary</div>
+    </div>
+    <div class="card conv-card-clickable" onclick="showConvModal('Sarah Chen','BrightScale Marketing','sarah@brightscale.com','+1 (628) 555-5678','high-intent, vip','VIP','2 messages','Yesterday, 3:20 PM','SEO campaign launched. Early metrics positive — client requested a report for team standup. High engagement, renewing client.')">
+      <div class="card-header"><div class="card-title">Sarah Chen</div><span class="badge badge-purple">VIP</span></div>
+      <div class="conv-thread">
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--accent-glow);color:var(--accent-light)">NV</div><div class="conv-bubble"><div class="conv-name">NeoVibeLabs</div><div class="conv-text">Sarah, your SEO campaign launched yesterday! Early metrics look promising — already seeing index improvements.</div><div class="conv-time">Yesterday, 3:20 PM</div></div></div>
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--cyan-glow);color:var(--cyan)">SC</div><div class="conv-bubble"><div class="conv-name">Sarah Chen</div><div class="conv-text">That's amazing! Can you send me a quick report? I'd love to share it with my team at the standup tomorrow.</div><div class="conv-time">Yesterday, 4:05 PM</div></div></div>
+      </div>
+      <div class="click-hint">Click for conversation summary</div>
+    </div>
+    <div class="card conv-card-clickable" onclick="showConvModal('Marcus Johnson','Pinnacle Corp','marcus@pinnaclecorp.com','+1 (512) 555-9012','qualified, demo-request','Qualified','3 messages','Mon, 11:30 AM','Social ad campaign proposal sent. Client confirmed interest in n8n lead scoring across multi-platform ad intake. Strong technical fit.')">
+      <div class="card-header"><div class="card-title">Marcus Johnson</div><span class="badge badge-blue">Qualified</span></div>
+      <div class="conv-thread">
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--accent-glow);color:var(--accent-light)">NV</div><div class="conv-bubble"><div class="conv-name">NeoVibeLabs</div><div class="conv-text">Marcus, here's the proposal for your social ad campaign. Targeting $3:1 ROAS within the first 60 days.</div><div class="conv-time">Mon, 11:30 AM</div></div></div>
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--orange-glow);color:var(--orange)">MJ</div><div class="conv-bubble"><div class="conv-name">Marcus Johnson</div><div class="conv-text">Looks solid! Can the n8n automation handle lead scoring from multiple ad platforms simultaneously?</div><div class="conv-time">Mon, 2:15 PM</div></div></div>
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--accent-glow);color:var(--accent-light)">NV</div><div class="conv-bubble"><div class="conv-name">NeoVibeLabs</div><div class="conv-text">Absolutely! The webhook intake is platform-agnostic — Facebook, Google, TikTok leads all flow through the same scoring engine.</div><div class="conv-time">Mon, 2:22 PM</div></div></div>
+      </div>
+      <div class="click-hint">Click for conversation summary</div>
+    </div>
+    <div class="card conv-card-clickable" onclick="showConvModal('Jennifer Williams','NovaEdge LLC','jennifer@novaedge.io','+1 (347) 555-3456','high-intent, proposal','Proposal','2 messages','Tue, 10:00 AM','Client interested in email automation package. Demo booked for Friday — will see full nurture sequence from lead capture to conversion.')">
+      <div class="card-header"><div class="card-title">Jennifer Williams</div><span class="badge badge-orange">Proposal</span></div>
+      <div class="conv-thread">
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--green-glow);color:var(--green)">JW</div><div class="conv-bubble"><div class="conv-name">Jennifer Williams</div><div class="conv-text">Hi NeoVibe team! We're interested in the email automation package. Can we schedule a demo?</div><div class="conv-time">Tue, 10:00 AM</div></div></div>
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--accent-glow);color:var(--accent-light)">NV</div><div class="conv-bubble"><div class="conv-name">NeoVibeLabs</div><div class="conv-text">Of course! I've booked you in for a live demo on Friday. You'll see the full nurture sequence in action — from lead capture to conversion.</div><div class="conv-time">Tue, 10:18 AM</div></div></div>
+      </div>
+      <div class="click-hint">Click for conversation summary</div>
+    </div>
+    <div class="card conv-card-clickable" onclick="showConvModal('Kevin O\'Brien','StartupForge','kevin@startupforge.co','+1 (206) 555-7890','needs-nurture','Nurture','3 messages','Wed, 9:00 AM','Downloaded automation playbook. Small team — concerned about feasibility. Reassured: 30 min/week oversight after setup. Nurture stage.')">
+      <div class="card-header"><div class="card-title">Kevin O'Brien</div><span class="badge badge-orange">Nurture</span></div>
+      <div class="conv-thread">
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--accent-glow);color:var(--accent-light)">NV</div><div class="conv-bubble"><div class="conv-name">NeoVibeLabs</div><div class="conv-text">Kevin, I noticed you downloaded our automation playbook. Any questions I can help with?</div><div class="conv-time">Wed, 9:00 AM</div></div></div>
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--red-glow);color:var(--red)">KO</div><div class="conv-bubble"><div class="conv-name">Kevin O'Brien</div><div class="conv-text">Yeah, we're a small team. Is this really manageable without a dedicated marketing person?</div><div class="conv-time">Wed, 11:45 AM</div></div></div>
+        <div class="conv-msg"><div class="conv-avatar" style="background:var(--accent-glow);color:var(--accent-light)">NV</div><div class="conv-bubble"><div class="conv-name">NeoVibeLabs</div><div class="conv-text">That's exactly who this is built for! Most of our clients run it with just 30 mins/week of oversight once we set everything up.</div><div class="conv-time">Wed, 11:52 AM</div></div></div>
+      </div>
+      <div class="click-hint">Click for conversation summary</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div style="text-align:center;padding:32px 24px;color:var(--text-muted);font-size:12px;border-top:1px solid var(--border)">
+  NeoVibeLabs &middot; GoHighLevel + n8n Automation Platform &middot; &copy; 2026
+</div>
+
+<script>
+// Tab Navigation
+function switchTab(tab){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelector(`.nav-tab[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById(tab).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>switchTab(tab.dataset.tab));
+});
+
+// Modal
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function showModal(type){
+  const m=document.getElementById('modalContent');
+  if(type==='calendar'){
+    m.innerHTML=`<h3>&#128197; Strategy Consultation Calendar</h3>
+    <div class="modal-row"><div class="modal-label">Duration</div><div class="modal-value">30 minutes</div></div>
+    <div class="modal-row"><div class="modal-label">Calendar ID</div><div class="modal-value" style="font-size:11px">IjGdvryTyncfgWevAhQt</div></div>
+    <div class="modal-row"><div class="modal-label">Availability</div><div class="modal-value">Mon-Fri, 9AM-5PM IST</div></div>
+    <div class="modal-row"><div class="modal-label">Buffer Time</div><div class="modal-value">15 min between calls</div></div>
+    <div class="modal-row"><div class="modal-label">Confirmation</div><div class="modal-value">Email + SMS</div></div>
+    <div class="modal-row"><div class="modal-label">Reminders</div><div class="modal-value">24hr + 1hr before</div></div>`;
+  } else if(type==='roi'){
+    m.innerHTML=`<h3>&#9200; Daily Pipeline ROI Report</h3>
+    <div class="modal-row"><div class="modal-label">Schedule</div><div class="modal-value">Daily at 8:00 AM IST</div></div>
+    <div class="modal-row"><div class="modal-label">Trigger ID</div><div class="modal-value" style="font-size:11px">trig_014ARPDrNCZJE1WSnELGr8Su</div></div>
+    <div class="modal-row"><div class="modal-label">Metrics Tracked</div><div class="modal-value">Pipeline value, win rate, stage velocity</div></div>
+    <div class="modal-row"><div class="modal-label">Coverage</div><div class="modal-value">Both pipelines (13 stages)</div></div>
+    <div class="modal-row"><div class="modal-label">Delivery</div><div class="modal-value">Session notification</div></div>`;
+  } else if(type==='n8n-webhook'){
+    m.innerHTML=`<h3>&#128279; Webhook — Trigger</h3>
+    <div style="margin-bottom:12px"><span class="badge badge-green">&#10003; Executed · 1 item</span></div>
+    <div class="modal-row"><div class="modal-label">Type</div><div class="modal-value">Webhook (POST)</div></div>
+    <div class="modal-row"><div class="modal-label">Path</div><div class="modal-value" style="font-size:11px">/webhook/lead-scoring</div></div>
+    <div class="modal-row"><div class="modal-label">Purpose</div><div class="modal-value">Entry point — receives new lead data from GHL form submissions, chat widget, or API call</div></div>
+    <div class="modal-row"><div class="modal-label">Output</div><div class="modal-value">contact_id, email, phone, firstName, tags[]</div></div>`;
+  } else if(type==='n8n-getcontact'){
+    m.innerHTML=`<h3>&#128203; Get Contact Details — GHL</h3>
+    <div style="margin-bottom:12px"><span class="badge badge-green">&#10003; Executed · 1 item</span></div>
+    <div class="modal-row"><div class="modal-label">Type</div><div class="modal-value">HTTP Request (GHL API v2)</div></div>
+    <div class="modal-row"><div class="modal-label">Endpoint</div><div class="modal-value" style="font-size:11px">GET /contacts/{contactId}</div></div>
+    <div class="modal-row"><div class="modal-label">Purpose</div><div class="modal-value">Fetches full contact profile — name, email, phone, tags, custom fields, and attribution source</div></div>
+    <div class="modal-row"><div class="modal-label">Auth</div><div class="modal-value">OAuth2 — HighLevel credential</div></div>`;
+  } else if(type==='n8n-score'){
+    m.innerHTML=`<h3>&#127919; Score & Qualify Lead — Code</h3>
+    <div style="margin-bottom:12px"><span class="badge badge-green">&#10003; Executed · 1 item</span></div>
+    <div class="modal-row"><div class="modal-label">Type</div><div class="modal-value">JavaScript Code Node</div></div>
+    <div class="modal-row"><div class="modal-label">Logic</div><div class="modal-value">+30 email, +30 phone, +20 tags, +20 name → score out of 100</div></div>
+    <div class="modal-row"><div class="modal-label">Threshold</div><div class="modal-value">Score ≥ 60 = Qualified, &lt; 60 = Nurture</div></div>
+    <div class="modal-row"><div class="modal-label">Output</div><div class="modal-value">{ score: 80, qualified: true, factors: [...] }</div></div>`;
+  } else if(type==='n8n-if'){
+    m.innerHTML=`<h3>&#128256; Is Lead Qualified? — If</h3>
+    <div style="margin-bottom:12px"><span class="badge badge-green">&#10003; Executed · 1 item</span></div>
+    <div class="modal-row"><div class="modal-label">Type</div><div class="modal-value">If / Router Node</div></div>
+    <div class="modal-row"><div class="modal-label">Condition</div><div class="modal-value">qualified === true</div></div>
+    <div class="modal-row"><div class="modal-label">True Branch</div><div class="modal-value">→ Tag as Qualified → Create Opportunity → Notify Team</div></div>
+    <div class="modal-row"><div class="modal-label">False Branch</div><div class="modal-value">→ Tag for Nurture → Log to Nurture Queue</div></div>`;
+  } else if(type==='n8n-tagq'){
+    m.innerHTML=`<h3>&#127991;&#65039; Tag as Qualified — GHL</h3>
+    <div style="margin-bottom:12px"><span class="badge badge-green">&#10003; Executed · 1 item</span></div>
+    <div class="modal-row"><div class="modal-label">Type</div><div class="modal-value">HTTP Request (GHL API)</div></div>
+    <div class="modal-row"><div class="modal-label">Action</div><div class="modal-value">POST /contacts/{id}/tags — adds "qualified" tag</div></div>
+    <div class="modal-row"><div class="modal-label">Purpose</div><div class="modal-value">Updates GHL contact record so pipeline stages, automations, and smart lists reflect qualification</div></div>`;
+  } else if(type==='n8n-opp'){
+    m.innerHTML=`<h3>&#128188; Create Opportunity — GHL</h3>
+    <div style="margin-bottom:12px"><span class="badge badge-green">&#10003; Executed · 1 item</span></div>
+    <div class="modal-row"><div class="modal-label">Type</div><div class="modal-value">HTTP Request (GHL API)</div></div>
+    <div class="modal-row"><div class="modal-label">Action</div><div class="modal-value">POST /opportunities — creates in Smart Lead Pipeline</div></div>
+    <div class="modal-row"><div class="modal-label">Pipeline</div><div class="modal-value" style="font-size:11px">Smart Lead Qualification (n4x8Os9YGpPvK9LiCbl1)</div></div>
+    <div class="modal-row"><div class="modal-label">Stage</div><div class="modal-value">New Lead → auto-moves to Qualified</div></div>`;
+  } else if(type==='n8n-gmail'){
+    m.innerHTML=`<h3>&#128231; Notify Team — Gmail</h3>
+    <div style="margin-bottom:12px"><span class="badge badge-green">&#10003; Executed · 1 item</span></div>
+    <div class="modal-row"><div class="modal-label">Type</div><div class="modal-value">Gmail Node — Send Email</div></div>
+    <div class="modal-row"><div class="modal-label">To</div><div class="modal-value">patniankit777@gmail.com</div></div>
+    <div class="modal-row"><div class="modal-label">Subject</div><div class="modal-value">🔥 New Qualified Lead: {firstName} — Score {score}/100</div></div>
+    <div class="modal-row"><div class="modal-label">Body</div><div class="modal-value">Contact details, score breakdown, direct GHL link, and assigned pipeline stage</div></div>`;
+  } else if(type==='n8n-tagn'){
+    m.innerHTML=`<h3>&#127991;&#65039; Tag for Nurture — GHL</h3>
+    <div style="margin-bottom:12px"><span class="badge badge-green">&#10003; Executed · 1 item</span></div>
+    <div class="modal-row"><div class="modal-label">Type</div><div class="modal-value">HTTP Request (GHL API)</div></div>
+    <div class="modal-row"><div class="modal-label">Action</div><div class="modal-value">POST /contacts/{id}/tags — adds "needs-nurture" tag</div></div>
+    <div class="modal-row"><div class="modal-label">Purpose</div><div class="modal-value">Flags contact for drip sequences and re-engagement campaigns instead of direct sales outreach</div></div>`;
+  } else if(type==='n8n-log'){
+    m.innerHTML=`<h3>&#128221; Log Nurture Queue — Spreadsheet</h3>
+    <div style="margin-bottom:12px"><span class="badge badge-green">&#10003; Executed · 1 item</span></div>
+    <div class="modal-row"><div class="modal-label">Type</div><div class="modal-value">Google Sheets / Spreadsheet Node</div></div>
+    <div class="modal-row"><div class="modal-label">Action</div><div class="modal-value">Append row with contact details, score, and timestamp</div></div>
+    <div class="modal-row"><div class="modal-label">Purpose</div><div class="modal-value">Maintains a searchable nurture queue for weekly review — enables team follow-up and re-scoring after 30 days</div></div>`;
+  } else if(type==='social-detail'){
+    m.innerHTML=`<h3>&#128247; Social Media Post — Velora Radiance Gummy</h3>
+    <div style="margin-bottom:12px"><span class="badge badge-purple">Instagram</span> <span class="badge badge-orange">Draft</span></div>
+    <div class="modal-row"><div class="modal-label">Account</div><div class="modal-value">@neoframes_ankitpatni</div></div>
+    <div class="modal-row"><div class="modal-label">Post Type</div><div class="modal-value">Image — Product Showcase</div></div>
+    <div class="modal-row"><div class="modal-label">Product</div><div class="modal-value">Velora Radiance Gummy — Skin Health Supplement</div></div>
+    <div class="modal-row"><div class="modal-label">Caption</div><div class="modal-value" style="line-height:1.6">Hey this is GoHighLevel Social Media Planner for Velora Radiance Gummy 🌟</div></div>
+    <div class="modal-row"><div class="modal-label">Scheduled</div><div class="modal-value">Draft — pending approval</div></div>
+    <div class="modal-row"><div class="modal-label">Platform</div><div class="modal-value">Instagram Feed via GHL Social Planner</div></div>
+    <div class="modal-row"><div class="modal-label">Post ID</div><div class="modal-value" style="font-size:11px">6a86c448bb2b6c2e7fbb8a0a</div></div>`;
+  }
+  document.getElementById('modal').classList.add('show');
+}
+function showOppModal(name,company,value,stage,tags,email,notes){
+  document.getElementById('modalContent').innerHTML=`<h3>&#128188; ${name}</h3>
+    <div class="modal-row"><div class="modal-label">Company</div><div class="modal-value">${company}</div></div>
+    <div class="modal-row"><div class="modal-label">Value</div><div class="modal-value" style="color:var(--green)">${value}</div></div>
+    <div class="modal-row"><div class="modal-label">Stage</div><div class="modal-value">${stage}</div></div>
+    <div class="modal-row"><div class="modal-label">Tags</div><div class="modal-value">${tags}</div></div>
+    <div class="modal-row"><div class="modal-label">Email</div><div class="modal-value">${email}</div></div>
+    <div class="modal-row"><div class="modal-label">Notes</div><div class="modal-value">${notes}</div></div>`;
+  document.getElementById('modal').classList.add('show');
+}
+function showContactModal(name,email,tags,pipelines,phone,company){
+  document.getElementById('modalContent').innerHTML=`<h3>&#128100; ${name}</h3>
+    <div class="modal-row"><div class="modal-label">Company</div><div class="modal-value">${company}</div></div>
+    <div class="modal-row"><div class="modal-label">Email</div><div class="modal-value">${email}</div></div>
+    <div class="modal-row"><div class="modal-label">Phone</div><div class="modal-value">${phone}</div></div>
+    <div class="modal-row"><div class="modal-label">Tags</div><div class="modal-value">${tags}</div></div>
+    <div class="modal-row"><div class="modal-label">Pipelines</div><div class="modal-value">${pipelines}</div></div>`;
+  document.getElementById('modal').classList.add('show');
+}
+
+// Conversation Summary Modal
+function showConvModal(name,company,email,phone,tags,status,msgCount,date,summary){
+  const statusColors={'Active':'var(--green)','VIP':'var(--purple)','Qualified':'var(--blue)','Proposal':'var(--orange)','Nurture':'var(--cyan)'};
+  const sc=statusColors[status]||'var(--text-secondary)';
+  document.getElementById('modalContent').innerHTML=`<h3>&#128172; ${name}</h3>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
+      <span class="badge" style="background:${sc}22;color:${sc};border:1px solid ${sc}44">${status}</span>
+      <span style="font-size:12px;color:var(--text-muted)">${msgCount} · ${date}</span>
+    </div>
+    <div class="modal-row"><div class="modal-label">Company</div><div class="modal-value">${company}</div></div>
+    <div class="modal-row"><div class="modal-label">Email</div><div class="modal-value">${email}</div></div>
+    <div class="modal-row"><div class="modal-label">Phone</div><div class="modal-value">${phone}</div></div>
+    <div class="modal-row"><div class="modal-label">Tags</div><div class="modal-value">${tags}</div></div>
+    <div style="margin-top:16px;padding:16px;background:var(--surface-2);border-radius:var(--radius-sm);border-left:3px solid ${sc}">
+      <div style="font-size:11px;text-transform:uppercase;color:var(--text-muted);font-weight:600;margin-bottom:8px;letter-spacing:0.5px">Conversation Summary</div>
+      <div style="font-size:13px;color:var(--text-primary);line-height:1.6">${summary}</div>
+    </div>`;
+  document.getElementById('modal').classList.add('show');
+}
+
+// Contact Filtering
+let activeFilter='all';
+function setFilter(f,el){
+  activeFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  filterContacts();
+}
+function filterContacts(){
+  const q=document.getElementById('contactSearch').value.toLowerCase();
+  document.querySelectorAll('#contactsBody tr').forEach(row=>{
+    const text=row.textContent.toLowerCase();
+    const tags=row.dataset.tags||'';
+    const matchSearch=!q||text.includes(q);
+    const matchFilter=activeFilter==='all'||tags.includes(activeFilter);
+    row.style.display=(matchSearch&&matchFilter)?'':'none';
+  });
+}
+
+// Table Sort
+let sortCol=-1,sortAsc=true;
+function sortTable(col){
+  const tbody=document.getElementById('contactsBody');
+  const rows=Array.from(tbody.querySelectorAll('tr'));
+  if(sortCol===col){sortAsc=!sortAsc}else{sortCol=col;sortAsc=true}
+  rows.sort((a,b)=>{
+    const av=a.cells[col].textContent.trim();
+    const bv=b.cells[col].textContent.trim();
+    return sortAsc?av.localeCompare(bv):bv.localeCompare(av);
+  });
+  rows.forEach(r=>tbody.appendChild(r));
+  document.querySelectorAll('th').forEach((th,i)=>th.classList.toggle('sorted',i===col));
+}
+
+// Lead Score Simulator
+const simState={email:false,phone:false,tags:false,name:false};
+function toggleSim(el,key,pts){
+  simState[key]=!simState[key];
+  el.classList.toggle('on');
+  document.getElementById('pts-'+key).textContent=simState[key]?`+${pts}`:'+0';
+  document.getElementById('pts-'+key).style.color=simState[key]?'var(--green)':'var(--text-muted)';
+  let score=0;
+  if(simState.email)score+=30;if(simState.phone)score+=30;if(simState.tags)score+=20;if(simState.name)score+=20;
+  document.getElementById('simScore').textContent=score;
+  const r=document.getElementById('simResult');
+  if(score>=60){r.className='sim-result qualified';document.getElementById('simStatus').innerHTML='&#10003; Qualified Path'}
+  else{r.className='sim-result nurture';document.getElementById('simStatus').innerHTML='&#10132; Nurture Path'}
+}
+
+// Workflow Node Toggle
+function toggleNode(el){
+  const wasExpanded=el.classList.contains('expanded');
+  document.querySelectorAll('.flow-node').forEach(n=>n.classList.remove('expanded'));
+  if(!wasExpanded){
+    el.classList.add('expanded');
+    el.querySelector('.node-detail').textContent=el.dataset.detail;
+  }
+}
+
+// Email Toggle
+function toggleEmail(el){el.classList.toggle('expanded')}
+
+// Invoice Modal — full invoice document preview
+const invoiceData=[
+  {
+    num:'INV-2026-001',date:'Aug 5, 2026',due:'Aug 20, 2026',status:'paid',
+    client:'David Kim',company:'LuxeBrands',email:'david@luxebrands.com',
+    address:'310 Rodeo Dr, Suite 400\nLos Angeles, CA 90210',
+    items:[
+      {desc:'Website Redesign — Custom responsive design (8 pages)',qty:1,rate:2800,total:2800},
+      {desc:'GoHighLevel CRM Integration — Pipeline setup, contact import',qty:1,rate:1200,total:1200},
+      {desc:'Automation Configuration — Email sequences, lead routing',qty:1,rate:800,total:800},
+      {desc:'30-Day Post-Launch Support',qty:1,rate:400,total:400}
+    ],subtotal:5200,tax:0,total:5200,
+    notes:'Payment terms: 50% upfront, 50% on delivery. Thank you for your business!'
+  },
+  {
+    num:'INV-2026-002',date:'Jul 15, 2026',due:'Oct 15, 2026',status:'active',
+    client:'Sarah Chen',company:'BrightScale Marketing',email:'sarah@brightscale.com',
+    address:'628 Market St, Floor 12\nSan Francisco, CA 94105',
+    items:[
+      {desc:'Keyword Research & SEO Audit — Comprehensive site analysis',qty:1,rate:600,total:600},
+      {desc:'On-Page SEO Optimization — Meta tags, schema, internal linking',qty:1,rate:800,total:800},
+      {desc:'Content Creation — 12 SEO blog posts (4/month)',qty:12,rate:150,total:1800},
+      {desc:'Link Building Campaign — 3-month outreach program',qty:3,rate:400,total:1200},
+      {desc:'Monthly Analytics Reports — Performance tracking',qty:3,rate:133,total:400}
+    ],subtotal:4800,tax:0,total:4800,
+    notes:'3-month engagement. Billed monthly at $1,600/month. Month 2 of 3 currently active.'
+  },
+  {
+    num:'INV-2026-003',date:'Jul 28, 2026',due:'Aug 12, 2026',status:'paid',
+    client:'Marcus Johnson',company:'Pinnacle Corp',email:'marcus@pinnaclecorp.com',
+    address:'512 Congress Ave, Suite 200\nAustin, TX 78701',
+    items:[
+      {desc:'Ad Creative Production — 6 static + 2 video creatives',qty:1,rate:600,total:600},
+      {desc:'Audience Research & Targeting Strategy',qty:1,rate:300,total:300},
+      {desc:'Campaign Management Fee — Facebook + Instagram (30 days)',qty:1,rate:500,total:500},
+      {desc:'Ad Spend Budget (managed, pass-through)',qty:1,rate:2500,total:2500}
+    ],subtotal:3900,tax:0,total:3900,
+    notes:'Ad spend is pass-through at cost. Management fee covers daily optimization, A/B testing, and weekly reporting.'
+  },
+  {
+    num:'INV-2026-004',date:'Aug 10, 2026',due:'Aug 25, 2026',status:'paid',
+    client:'Jennifer Williams',company:'NovaEdge LLC',email:'jennifer@novaedge.io',
+    address:'347 Fifth Ave, Suite 1500\nNew York, NY 10016',
+    items:[
+      {desc:'Email Template Design — 4 branded HTML templates',qty:4,rate:200,total:800},
+      {desc:'Drip Sequence Setup — Welcome, follow-up, nurture, re-engage',qty:4,rate:175,total:700},
+      {desc:'Lead Scoring Integration — n8n workflow configuration',qty:1,rate:600,total:600},
+      {desc:'60-Day Optimization & A/B Testing Period',qty:1,rate:400,total:400}
+    ],subtotal:2500,tax:0,total:2500,
+    notes:'Includes 60-day optimization period with bi-weekly performance reviews and A/B testing of subject lines and CTAs.'
+  }
+];
+function showInvoiceModal(idx){
+  const inv=invoiceData[idx];
+  const statusClass=inv.status==='paid'?'paid':'active';
+  const statusLabel=inv.status==='paid'?'PAID':'ACTIVE';
+  let rows=inv.items.map(i=>`<tr><td>${i.desc}</td><td>${i.qty}</td><td>$${i.rate.toLocaleString()}</td><td>$${i.total.toLocaleString()}</td></tr>`).join('');
+  document.getElementById('modalContent').innerHTML=`
+    <div class="invoice-doc">
+      <div class="inv-header">
+        <div>
+          <div class="inv-logo">NeoVibeLabs<span>Automation-First Digital Agency</span></div>
+        </div>
+        <div class="inv-number">
+          <strong>INVOICE</strong>
+          ${inv.num}<br>
+          <span class="inv-status ${statusClass}">${statusClass==='paid'?'✓':''} ${statusLabel}</span>
+        </div>
+      </div>
+      <div class="inv-parties">
+        <div>
+          <div class="inv-party-label">From</div>
+          <div class="inv-party-name">NeoVibeLabs</div>
+          <div class="inv-party-detail">Ankit Patni<br>patniankit777@gmail.com<br>India</div>
+        </div>
+        <div>
+          <div class="inv-party-label">Bill To</div>
+          <div class="inv-party-name">${inv.client}</div>
+          <div class="inv-party-detail">${inv.company}<br>${inv.email}<br>${inv.address.replace(/\n/g,'<br>')}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:24px;margin-bottom:20px;font-size:12px">
+        <div><span style="color:#999">Issue Date:</span> <strong>${inv.date}</strong></div>
+        <div><span style="color:#999">Due Date:</span> <strong>${inv.due}</strong></div>
+      </div>
+      <table>
+        <thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="inv-totals">
+        <div class="inv-total-row"><span style="color:#999">Subtotal</span><span>$${inv.subtotal.toLocaleString()}</span></div>
+        <div class="inv-total-row"><span style="color:#999">Tax (0%)</span><span>$0.00</span></div>
+        <div class="inv-total-row grand"><span>Total</span><span>$${inv.total.toLocaleString()}.00</span></div>
+      </div>
+      <div class="inv-footer">${inv.notes}<br><br>NeoVibeLabs · GoHighLevel + n8n Automation Platform</div>
+    </div>`;
+  document.getElementById('modal').classList.add('show');
+}
+
+// Chat Widget
+const chatResponses=['Great question! Our automation platform handles that perfectly. We can set up custom workflows in n8n that integrate directly with your GHL pipelines.','Typically, clients see results within the first 2 weeks — faster lead response, better qualification, and fewer leads falling through the cracks.','Absolutely! Everything is customizable. We tailor every pipeline, email sequence, and scoring model to your specific business needs.','I\'d recommend booking a strategy call so we can map out exactly what would work for your situation. Want me to send you the calendar link?'];
+let chatIdx=0;
+function sendChat(){
+  const input=document.getElementById('chatInput');
+  const msg=input.value.trim();
+  if(!msg)return;
+  const container=document.getElementById('chatMessages');
+  container.innerHTML+=`<div class="chat-msg user">${msg}</div>`;
+  input.value='';
+  setTimeout(()=>{
+    container.innerHTML+=`<div class="chat-msg bot">${chatResponses[chatIdx%chatResponses.length]}</div>`;
+    chatIdx++;
+    container.scrollTop=container.scrollHeight;
+  },800);
+  container.scrollTop=container.scrollHeight;
+}
+
+// Form
+function submitForm(){
+  const n=document.getElementById('formName').value;
+  const e=document.getElementById('formEmail').value;
+  if(!n||!e){
+    document.getElementById('formName').style.borderColor=n?'var(--border)':'var(--red)';
+    document.getElementById('formEmail').style.borderColor=e?'var(--border)':'var(--red)';
+    return;
+  }
+  document.getElementById('formFields').style.display='none';
+  document.getElementById('formSuccess').style.display='block';
+}
+function resetForm(){
+  document.getElementById('formFields').style.display='block';
+  document.getElementById('formSuccess').style.display='none';
+  document.querySelectorAll('.form-field').forEach(f=>{f.value='';f.style.borderColor='var(--border)'});
+}
+
+// Animated Bar Chart
+const bars=[{label:'Web Dev',value:5200,color:'var(--blue)'},{label:'SEO',value:4800,color:'var(--purple)'},{label:'Social Ads',value:3900,color:'var(--cyan)'},{label:'Email Mktg',value:2500,color:'var(--green)'}];
+const maxBar=Math.max(...bars.map(b=>b.value));
+const barChart=document.getElementById('barChart');
+bars.forEach(b=>{
+  const pct=Math.round(b.value/maxBar*100);
+  barChart.innerHTML+=`<div class="bar-col" onclick="showModal('bar-${b.label}')">
+    <div class="bar-value">$${b.value.toLocaleString()}</div>
+    <div class="bar" style="height:${pct}%;background:${b.color};position:relative">
+      <div class="bar-tooltip">$${b.value.toLocaleString()} — ${b.label}</div>
+    </div>
+    <div class="bar-label">${b.label}</div>
+  </div>`;
+});
+
+// Keyboard: Escape closes modal
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+</script>
+</body>
+</html>
